@@ -4,14 +4,15 @@ A responsive static privacy policy page for the [Flux](https://github.com/Gaurav
 
 ## Source review
 
-Last reviewed against the Flux source on **25 December 2026** (updating the initial 9 October 2026 policy). Key updates reflected in this revision:
+Last reviewed against the Flux source at commit `0e7fb8f` (PR #4) on **26 December 2026**, updating the 25 December 2026 and 9 October 2026 revisions. Key updates reflected in this revision:
 
-- Expanded scope to cover the React `admin-dashboard` in addition to both mobile apps and the backend.
-- Added external services actually used in the mobile apps: **LocationIQ** (autocomplete, reverse geocoding, nearby places, and driving routes) and **CARTO Basemaps** tile hosting, alongside Google Firebase, Google Maps, and Amazon S3.
-- Documented rider model document fields (driving licence, Aadhaar, PAN, RC, insurance, PUC, vehicle photo, selfie with vehicle), parcel/errand fields, camera and photo library usage, Android `ACCESS_BACKGROUND_LOCATION` declaration, and local `AsyncStorage`/`localStorage` usage.
-- Clarified payment dependencies (Stripe disabled; Razorpay dependency present in Gradle but unused in payment service) and current demo security limitations (cleartext HTTP test configs, permissive CORS, and sensitive values logged by backend code).
-- Documented the 5-minute `BookingCleanupScheduler` (1-hour stale `PENDING`/`BIDDING` booking cleanup) while keeping the honest disclosure that there is no fixed general retention period, automated account deletion, or standardized manual removal process across PostgreSQL, Firebase, S3, and logs.
-- Added a factual status note on India's **DPDP Act, 2023** and **DPDP Rules, 2025** phased timeline ahead of full core enforcement on 13 May 2027 (without claiming full demo compliance).
+- Added **85/15 ride-split wallet ledgers and simulated withdrawals** (`wallets`, `wallet_transactions`, `UPI`/`BANK` payout fields, noting bank account masking vs. unmasked UPI IDs and `simulatedPayouts: true`).
+- Removed outdated **CARTO basemaps** and **`ACCESS_BACKGROUND_LOCATION`** disclosures to match `ReliableMapView` / `OfflineIndiaMap` and foreground-only location manifests (`NSLocationWhenInUseUsageDescription`).
+- Updated **security disclosures** for Flux's hardening changes: cleartext HTTP disabled (`usesCleartextTraffic="false"`, iOS ATS tightened, `https://` enforced in release `env.ts`, Nginx TLS 1.2/1.3 + HSTS), configured CORS allowlist, removed hardcoded admin password default, masked phone numbers in auth/OTP logs, removed `fixedOtp` generation/logging, OTP rate limits, JWT-authenticated STOMP WebSocket `CONNECT`/`SUBSCRIBE` authorization, minimal `NearbyRiderResponse` projection, and notification ownership checks—while honestly noting remaining gaps (unmasked UPI IDs in wallet history, direct S3 URLs/original filenames and logged URLs, complaint `/open` and `/{id}/resolve` endpoints not yet `ADMIN`-only, debug-only cert override in `FluxRider`, and legacy `fixedOtp` column).
+- Verified from `package.json` across `FluxUser`, `FluxRider`, and `admin-dashboard` that no third-party analytics, crash-reporting, or advertising SDKs are installed.
+- Modernized the static page with strict CSP (`default-src 'none'`), inline SVG favicon, OpenGraph/canonical tags, at-a-glance cards, side-by-side security comparison, visual DPDP 2025–2027 timeline, scroll-spy active TOC, copy-email button, and print/PDF control.
+- Documented dev-only free subscriptions (`free-tier-enabled`), dev-optional vs. prod-required Firebase, out-of-India emulator GPS fallback, `@flux_theme_mode` local storage, in-app privacy policy links across all three apps, and the 15-second bidding-window expiry scheduler alongside the 5-minute stale-booking cleanup.
+- Kept honest disclosures on missing automated account deletion, absence of fixed general retention periods, and India's **DPDP Act, 2023 / DPDP Rules, 2025** phased timeline ahead of 13 May 2027 core enforcement.
 
 The support email address was supplied by the repository owner. Do not send privacy requests through public GitHub issues.
 
