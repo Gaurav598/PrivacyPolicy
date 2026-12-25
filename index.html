@@ -3,37 +3,449 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="How the Flux ride-booking demo processes account, ride, location, and rider information.">
+  <meta name="description" content="How the Flux ride-booking, parcel, and errand demo apps, admin dashboard, and backend handle personal information as of 25 December 2026.">
   <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="index,follow">
   <title>Flux Privacy Policy</title>
   <style>
-    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#152236;background:#f6f9fc;line-height:1.7}*{box-sizing:border-box}body{margin:0}a{color:#0c618a;text-decoration-thickness:1px;text-underline-offset:3px}a:hover{color:#074669}a:focus-visible{outline:3px solid #0b95c9;outline-offset:3px;border-radius:2px}.hero{background:linear-gradient(125deg,#092235,#0b4658 70%,#117a80);color:#fff;padding:3.4rem 1.25rem 3rem}.wrap{max-width:950px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:.18em;font-weight:750;font-size:.78rem;color:#a9e7dc}.hero h1{font-size:clamp(2.4rem,7vw,4.5rem);line-height:1.08;margin:.5rem 0 1rem}.hero p{max-width:65ch;color:#e1f6f5;font-size:1.1rem}.hero .meta{font-size:.9rem;color:#bbdeda}.layout{display:grid;grid-template-columns:215px minmax(0,1fr);gap:2.5rem;padding:2.5rem 1.25rem 5rem}.toc{position:sticky;top:1.5rem;align-self:start;padding:1rem;background:#eaf2f5;border-radius:12px}.toc strong{font-size:.82rem;letter-spacing:.08em;text-transform:uppercase}.toc ul{padding-left:1rem;margin:.5rem 0}.toc li{margin:.4rem 0}.toc a{text-decoration:none;font-size:.9rem}.content{min-width:0}.notice{padding:1.1rem 1.25rem;border-left:5px solid #13a79e;background:#e7f6f4;border-radius:0 12px 12px 0}.content section{padding:1.8rem 0;border-bottom:1px solid #d6e1e7;scroll-margin-top:1rem}.content h2{font-size:1.45rem;line-height:1.3;margin:0 0 .5rem;color:#0c344a}.content h3{font-size:1.1rem;margin:1.3rem 0 .2rem;color:#1c5263}.content p{margin:.55rem 0 1rem}.content li{margin:.35rem 0}.content ul{padding-left:1.4rem}.data-table{width:100%;border-collapse:collapse}.data-table th,.data-table td{text-align:left;vertical-align:top;border-bottom:1px solid #d6e1e7;padding:.75rem .5rem}.data-table th{width:30%;color:#16455a}footer{background:#092235;color:#d6eded;padding:2rem 1.25rem;font-size:.9rem}footer a{color:#8ce2da}@media(max-width:720px){.layout{display:block;padding-top:1.25rem}.toc{position:static;margin-bottom:1rem}.toc ul{columns:2}.data-table th,.data-table td{display:block;width:100%;padding:.45rem .4rem}.data-table td{padding-top:0}.data-table tr{display:block;padding:.5rem 0;border-bottom:1px solid #d6e1e7}}@media(prefers-color-scheme:dark){:root{color:#e0eaf3;background:#0b1721}a{color:#68d4e4}.toc{background:#152f3b}.notice{background:#123b3c}.content section,.data-table th,.data-table td,.data-table tr{border-color:#284454}.content h2{color:#a4e5e7}.content h3,.data-table th{color:#b0dbe3}}
+    :root {
+      color-scheme: light dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --bg: #f6f9fc;
+      --surface: #ffffff;
+      --surface-soft: #eaf2f5;
+      --notice-bg: #e7f6f4;
+      --notice-border: #13a79e;
+      --warn-bg: #fff7ed;
+      --warn-border: #d97706;
+      --text: #152236;
+      --muted: #4c6275;
+      --heading: #0c344a;
+      --subheading: #1c5263;
+      --border: #d6e1e7;
+      --link: #0c618a;
+      --link-hover: #074669;
+      --focus: #0b95c9;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.68;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      padding: .75rem 1rem;
+      background: #092235;
+      color: #fff;
+      z-index: 10;
+    }
+    .skip-link:focus { left: .75rem; top: .75rem; border-radius: 6px; }
+
+    a {
+      color: var(--link);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+    a:hover { color: var(--link-hover); }
+    a:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+      border-radius: 3px;
+    }
+
+    .hero {
+      background: linear-gradient(125deg, #092235, #0b4658 68%, #117a80);
+      color: #fff;
+      padding: 3.4rem 1.25rem 2.9rem;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      font-weight: 700;
+      font-size: .78rem;
+      color: #a9e7dc;
+    }
+    .hero h1 {
+      font-size: clamp(2.25rem, 6vw, 4.1rem);
+      line-height: 1.08;
+      margin: .5rem 0 .9rem;
+    }
+    .hero p {
+      max-width: 68ch;
+      color: #e1f6f5;
+      font-size: 1.06rem;
+      margin: .4rem 0;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem 1.5rem;
+      margin-top: 1.1rem;
+      font-size: .9rem;
+      color: #c5e6e2;
+    }
+    .badge {
+      display: inline-block;
+      padding: .18rem .6rem;
+      border: 1px solid rgba(169, 231, 220, .55);
+      border-radius: 999px;
+      font-size: .76rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: #d8f7f2;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 2.5rem;
+      padding: 2.5rem 1.25rem 5rem;
+    }
+    .toc {
+      position: sticky;
+      top: 1.5rem;
+      align-self: start;
+      padding: 1rem 1.1rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .toc strong {
+      display: block;
+      font-size: .78rem;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      color: var(--heading);
+      margin-bottom: .45rem;
+    }
+    .toc ul { padding-left: 1.05rem; margin: 0; }
+    .toc li { margin: .38rem 0; }
+    .toc a { text-decoration: none; font-size: .9rem; }
+    .toc a:hover { text-decoration: underline; }
+
+    .content { min-width: 0; }
+
+    .notice,
+    .caution {
+      padding: 1.05rem 1.2rem;
+      border-radius: 0 12px 12px 0;
+      margin-bottom: 1.1rem;
+    }
+    .notice {
+      border-left: 5px solid var(--notice-border);
+      background: var(--notice-bg);
+    }
+    .caution {
+      border-left: 5px solid var(--warn-border);
+      background: var(--warn-bg);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .85rem;
+      margin: 1.3rem 0 .4rem;
+    }
+    .summary-card {
+      padding: .9rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: .9rem;
+    }
+    .summary-card strong {
+      display: block;
+      font-size: .78rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--subheading);
+      margin-bottom: .25rem;
+    }
+
+    .content section {
+      padding: 1.75rem 0;
+      border-bottom: 1px solid var(--border);
+      scroll-margin-top: 1.25rem;
+    }
+    .content section:last-child { border-bottom: 0; }
+    .content h2 {
+      font-size: 1.42rem;
+      line-height: 1.3;
+      margin: 0 0 .55rem;
+      color: var(--heading);
+    }
+    .content h3 {
+      font-size: 1.06rem;
+      margin: 1.2rem 0 .25rem;
+      color: var(--subheading);
+    }
+    .content p { margin: .5rem 0 .95rem; }
+    .content ul { padding-left: 1.35rem; margin: .4rem 0 .9rem; }
+    .content li { margin: .38rem 0; }
+    .muted { color: var(--muted); font-size: .92rem; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .88em;
+      padding: .08rem .32rem;
+      border-radius: 4px;
+      background: var(--surface-soft);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: .75rem 0 1rem;
+    }
+    .data-table th,
+    .data-table td {
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+      padding: .75rem .55rem;
+    }
+    .data-table th {
+      width: 28%;
+      color: var(--subheading);
+      font-weight: 650;
+    }
+
+    footer {
+      background: #092235;
+      color: #d6eded;
+      padding: 2rem 1.25rem;
+      font-size: .9rem;
+    }
+    footer a { color: #8ce2da; }
+
+    @media (max-width: 780px) {
+      .layout { display: block; padding-top: 1.25rem; }
+      .toc { position: static; margin-bottom: 1.1rem; }
+      .toc ul { columns: 2; column-gap: 1.25rem; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .data-table th,
+      .data-table td { display: block; width: 100%; padding: .35rem .25rem; }
+      .data-table td { padding-top: 0; padding-bottom: .7rem; }
+      .data-table tr { display: block; border-bottom: 1px solid var(--border); padding: .35rem 0; }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1721;
+        --surface: #112432;
+        --surface-soft: #152f3b;
+        --notice-bg: #123b3c;
+        --warn-bg: #352714;
+        --text: #e0eaf3;
+        --muted: #9eb7ca;
+        --heading: #a4e5e7;
+        --subheading: #b0dbe3;
+        --border: #284454;
+        --link: #68d4e4;
+        --link-hover: #9be8f2;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    @media print {
+      .hero { background: #fff !important; color: #000 !important; padding: 1rem 0; }
+      .hero p, .eyebrow, .meta-row, .badge { color: #222 !important; border-color: #999 !important; }
+      .layout { display: block; padding: 0; }
+      .toc, .skip-link { display: none; }
+      footer { background: #fff !important; color: #222 !important; border-top: 1px solid #ccc; }
+      a { color: #000; }
+    }
   </style>
 </head>
 <body>
-  <header class="hero"><div class="wrap"><div class="eyebrow">Flux · Privacy &amp; trust</div><h1>Privacy Policy</h1><p>A clear account of the information the Flux ride-booking demo is designed to process when its features are used.</p><p class="meta"><strong>Effective date:</strong> 9 October 2026</p></div></header>
+  <a class="skip-link" href="#main">Skip to policy content</a>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Flux · Privacy &amp; trust</div>
+      <h1>Privacy Policy</h1>
+      <p>A plain-language account of the information the Flux ride-booking, parcel, and errand demo applications, admin dashboard, and backend are designed to handle when their features are used.</p>
+      <div class="meta-row">
+        <span><strong>Effective date:</strong> 25 December 2026</span>
+        <span><strong>Last reviewed against source:</strong> 25 December 2026</span>
+        <span class="badge">Demo / test build</span>
+      </div>
+    </div>
+  </header>
+
   <main class="wrap layout" id="main">
-    <nav class="toc" aria-label="Policy sections"><strong>On this page</strong><ul><li><a href="#scope">Scope</a></li><li><a href="#information">Information</a></li><li><a href="#purposes">Purposes</a></li><li><a href="#services">Services</a></li><li><a href="#security">Security</a></li><li><a href="#retention">Retention</a></li><li><a href="#choices">Your choices</a></li><li><a href="#children">Children</a></li><li><a href="#updates">Updates</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+    <nav class="toc" aria-label="Policy sections">
+      <strong>On this page</strong>
+      <ul>
+        <li><a href="#scope">1. Scope</a></li>
+        <li><a href="#information">2. Information handled</a></li>
+        <li><a href="#purposes">3. Purposes</a></li>
+        <li><a href="#services">4. External services</a></li>
+        <li><a href="#security">5. Security</a></li>
+        <li><a href="#retention">6. Retention &amp; deletion</a></li>
+        <li><a href="#choices">7. Choices &amp; rights</a></li>
+        <li><a href="#dpdp">8. India DPDP status</a></li>
+        <li><a href="#children">9. Children</a></li>
+        <li><a href="#updates">10. Policy updates</a></li>
+        <li><a href="#contact">11. Contact</a></li>
+      </ul>
+    </nav>
+
     <div class="content">
-      <div class="notice"><strong>Demo and test status.</strong> Flux is currently a demo/test application. Do not submit real identity documents, banking details, or other sensitive personal information to a test build. Some features require external services to be configured before they operate.</div>
-      <section id="scope"><h2>1. Scope</h2><p>This policy describes the Flux passenger and rider mobile apps and their supporting backend. It is based on the application’s publicly available source as of 9 October 2026. It explains categories the app is designed to handle when features are used; it does not claim every optional feature is active in every demo build.</p></section>
-      <section id="information"><h2>2. Information Flux handles</h2><table class="data-table"><tbody>
-        <tr><th scope="row">Account and sign-in</th><td>Mobile phone number, one-time sign-in code or authentication token, name, profile photo, role, and optional saved home or work address. Phone verification uses Firebase Authentication when configured.</td></tr>
-        <tr><th scope="row">Rider onboarding</th><td>The rider data model includes date of birth, gender, home address, vehicle details, driving licence and other identity/vehicle document URLs, bank account number, IFSC code, and account-holder name. Uploaded photos or documents may be sent to configured Amazon S3 storage.</td></tr>
-        <tr><th scope="row">Rides and communication</th><td>Pickup and drop addresses and coordinates, ride status and history, bids and fare information, route information, ratings or reviews, recipient name and phone for parcel flows, in-app chat, and complaints when those features are used.</td></tr>
-        <tr><th scope="row">Location</th><td>The mobile apps request device location for maps and ride workflows. The backend model can store a rider’s current latitude, longitude, and last location update. Pickup and drop coordinates are stored with bookings.</td></tr>
-        <tr><th scope="row">Notifications and logs</th><td>A device push token can be stored for Firebase Cloud Messaging. Notification content and status can be stored. Application authentication logs in the current backend code can include phone numbers and errors.</td></tr>
-      </tbody></table><p>The current payment service creates free rider subscriptions. Its Stripe payment path is disabled, so this policy does not describe active card processing by Flux.</p></section>
-      <section id="purposes"><h2>3. Why this information is used</h2><ul><li>Register and verify passenger or rider accounts.</li><li>Offer and coordinate ride, bidding, pickup, tracking, chat, and notification features.</li><li>Review rider documents and vehicle details where onboarding is enabled.</li><li>Respond to support or complaint messages and troubleshoot the demo.</li></ul></section>
-      <section id="services"><h2>4. External services and sharing</h2><p>Configured features can send relevant information to <strong>Google Firebase</strong> for phone authentication and push messaging; <strong>Google Maps services</strong> for maps, places, or directions; and <strong>Amazon S3</strong> for uploaded files. Information may also pass through the hosting, database, and infrastructure services used to operate a test build. The exact deployment and vendors may differ between builds.</p><p>Flux may show ride and contact details to the passenger or rider involved in a booking where needed for the workflow. The public source does not establish any sale of personal information; this policy makes no claim about practices beyond the demo described here.</p></section>
-      <section id="security"><h2>5. Security</h2><p>The source includes phone verification, authentication tokens, and access-control checks. No internet service is risk-free, and the public source does not establish a specific encryption, audit, or certification standard for every deployment. Avoid entering real identity and bank data into test builds.</p></section>
-      <section id="retention"><h2>6. Retention and deletion</h2><p>Flux has no fixed data retention period and no formally defined or automated process for deleting a test account and its associated data. Manual removal from the backend, Firebase, or S3 is not yet established as a standard procedure. Test data may remain in configured systems until it is removed. A documented workflow for verifying requests, removing data, and defining retention timelines is planned. You can email the private contact channel below to raise a request or ask about your data, but a specific deletion timeline cannot currently be promised. Do not post your phone number or documents in a public GitHub issue.</p></section>
-      <section id="choices"><h2>7. Your choices and requests</h2><p>You can choose not to grant location or notification permission on your device, though related features may not work. For questions about access, correction, or deletion of test data, email the contact below. A standardized process for verifying and fulfilling these requests has not yet been implemented. Please do not email identity-document images unless specifically requested.</p></section>
-      <section id="children"><h2>8. Children</h2><p>Flux is intended as a ride-booking demo, not a service directed to children. If you believe a child has submitted personal information to a test build, contact us privately.</p></section>
-      <section id="updates"><h2>9. Policy updates</h2><p>Changes to Flux’s data handling or this policy will be reflected on this page with an updated effective date. Review the page when using a new build.</p></section>
-      <section id="contact"><h2>10. Contact</h2><p>For privacy questions and deletion requests, email <a href="mailto:gr598895@gmail.com">gr598895@gmail.com</a>. Please do not post sensitive personal information in a public repository issue.</p></section>
+      <div class="notice">
+        <strong>Demo and test status.</strong> Flux is currently a non-production demo/test application. Do not upload real government IDs (such as Aadhaar, PAN, or driving licences), banking details, or other sensitive personal information to a test build. Some integrations only run when configured in a given deployment.
+      </div>
+
+      <div class="summary-grid" aria-label="Privacy summary at a glance">
+        <div class="summary-card">
+          <strong>Live payments</strong>
+          Disabled. Rider subscriptions are created as free records only.
+        </div>
+        <div class="summary-card">
+          <strong>Data deletion</strong>
+          No automated account deletion yet; stale unfilled bookings are cleaned after 1 hour.
+        </div>
+        <div class="summary-card">
+          <strong>Private contact</strong>
+          Email <a href="mailto:gr598895@gmail.com">gr598895@gmail.com</a>; never post personal data in GitHub issues.
+        </div>
+      </div>
+
+      <section id="scope">
+        <h2>1. Scope</h2>
+        <p>This policy covers the <strong>Flux</strong> passenger mobile app (<code>FluxUser</code>), rider mobile app (<code>FluxRider</code>), React web admin dashboard (<code>admin-dashboard</code>), and supporting Spring Boot backend. It reflects a review of the Flux source repository on <strong>25 December 2026</strong> and updates the earlier 9 October 2026 notice.</p>
+        <p>It describes the categories of data the source code is designed to collect, store, or transmit when features are enabled; it does not claim that every optional feature or cloud service is active in every demo build.</p>
+      </section>
+
+      <section id="information">
+        <h2>2. Information Flux handles</h2>
+        <table class="data-table">
+          <tbody>
+            <tr>
+              <th scope="row">Account and sign-in</th>
+              <td>Mobile phone number (defaulting to the <code>+91</code> prefix when omitted), Firebase OTP session or ID token, reCAPTCHA token for OTP initiation, JWT access and refresh tokens (configured for 90-day and 180-day expiries in backend settings), a derived 4-digit verification code (<code>fixedOtp</code>) stored on the user record, full name, profile photo URL, role (<code>USER</code>, <code>RIDER</code>, or <code>ADMIN</code>), account status, optional home and work addresses, notification preference, booking count, and average ratings given/received.</td>
+            </tr>
+            <tr>
+              <th scope="row">Rider onboarding and documents</th>
+              <td>The rider data model supports date of birth, gender, home address, vehicle details (type, make, model, year, registration number, color), bank account number, IFSC code, account-holder name, subscription/approval status, rejection or suspension reasons, and document/photo URLs for driving licence, Aadhaar card, PAN card, vehicle RC, vehicle insurance, vehicle PUC, vehicle photo, and selfie with vehicle. In the current <code>FluxRider</code> app, the document screen lets riders upload a driving licence, vehicle RC, and government ID card (Aadhaar) from the device camera or photo library (files up to 10 MB are accepted by backend upload settings and sent to configured Amazon S3 storage).</td>
+            </tr>
+            <tr>
+              <th scope="row">Bookings, parcels, errands, and communication</th>
+              <td>Pickup and drop addresses and coordinates, route polyline, estimated distance and duration, fare estimates, bids, final fare, commission and rider earning fields, booking verification OTP, booking status and lifecycle timestamps, cancellation reason and detail, errand description/items/budget, parcel description and weight, recipient name and phone number, user/rider ratings and reviews, in-app chat messages linked to a booking, and complaints (type, description, priority, status, and resolution).</td>
+            </tr>
+            <tr>
+              <th scope="row">Location and permissions</th>
+              <td>Both mobile apps request device location permissions. Their Android manifests declare <code>ACCESS_FINE_LOCATION</code>, <code>ACCESS_COARSE_LOCATION</code>, <code>ACCESS_BACKGROUND_LOCATION</code>, <code>POST_NOTIFICATIONS</code>, and <code>INTERNET</code>. The rider model can store current latitude, longitude, and last location update time; pickup and drop coordinates are stored with bookings.</td>
+            </tr>
+            <tr>
+              <th scope="row">Camera and photo library</th>
+              <td><code>FluxUser</code> opens the photo library when a user selects a profile photo during registration. <code>FluxRider</code> can access the camera or photo library (with <code>saveToPhotos: false</code> for camera captures) when uploading rider documents.</td>
+            </tr>
+            <tr>
+              <th scope="row">On-device and browser storage</th>
+              <td>The mobile apps store authentication and refresh tokens, token expiry, cached user profile, last known location, and last seen notification ID locally in <code>AsyncStorage</code> (cleared on logout in the profile screen). The web admin dashboard stores an admin access token and admin user ID in browser <code>localStorage</code>.</td>
+            </tr>
+            <tr>
+              <th scope="row">Notifications and logs</th>
+              <td>A device push token (FCM token) and stored notification records (title, message, type, booking reference, read state) can be saved. Current backend log statements can record mobile numbers, authentication errors, OTP/verification codes (including <code>fixedOtp</code> and booking OTPs), and uploaded S3 file URLs.</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>Payments and subscriptions</h3>
+        <p>The current payment service creates <strong>free rider subscriptions</strong> with an amount of zero. Stripe processing is disabled in code and webhooks are ignored. Although the backend dependency list includes both Stripe and Razorpay libraries, no active card, UPI, or third-party payment charging path is implemented in the reviewed source.</p>
+      </section>
+
+      <section id="purposes">
+        <h2>3. Why this information is used</h2>
+        <ul>
+          <li>Create, authenticate, and maintain passenger, rider, and administrator accounts.</li>
+          <li>Search addresses, estimate routes and fares, and coordinate ride, parcel, errand, bidding, pickup, live tracking, chat, and notification workflows.</li>
+          <li>Support rider document upload, onboarding verification, and approval/suspension review in the admin dashboard.</li>
+          <li>Record ratings, handle complaints or support messages, clean up stale unfilled bookings, and troubleshoot demo builds.</li>
+        </ul>
+      </section>
+
+      <section id="services">
+        <h2>4. External services and sharing</h2>
+        <p>When configured or triggered, Flux features communicate with the following external services:</p>
+        <ul>
+          <li><strong>Google Firebase</strong> — phone authentication, reCAPTCHA verification during OTP requests, and Firebase Cloud Messaging (FCM) for push notifications.</li>
+          <li><strong>LocationIQ</strong> — place autocomplete/search (scoped to India in user search), reverse geocoding, nearby places lookup, and driving route/directions calculation (<code>api.locationiq.com</code> and <code>us1.locationiq.com</code>).</li>
+          <li><strong>CARTO Basemaps</strong> — map tile images loaded from <code>basemaps.cartocdn.com</code> when map screens render (tile requests expose standard network metadata such as IP address and requested map region).</li>
+          <li><strong>Google Maps</strong> — map SDK configuration when API keys are supplied, and external turn-by-turn navigation links opened from the rider tracking screen.</li>
+          <li><strong>Amazon S3</strong> — storage of uploaded profile photos, vehicle photos, and rider identity/vehicle documents when configured.</li>
+          <li><strong>Hosting and infrastructure</strong> — PostgreSQL, Redis, Kafka, reverse proxy, and hosting providers selected for a given deployment (self-hosted or cloud environments may differ between test builds).</li>
+        </ul>
+        <p>Within the application, booking, route, chat, and contact details are displayed to the passenger and rider participating in a booking as needed to complete the trip or delivery. Authenticated administrators can view user lists, rider details, bookings, and aggregate metrics in the admin dashboard. The reviewed source does not indicate any sale of personal information or any third-party advertising or analytics SDK.</p>
+      </section>
+
+      <section id="security">
+        <h2>5. Security</h2>
+        <p>The backend uses Firebase token verification, JWT bearer authentication, and Spring Security role-based route rules (<code>USER</code>, <code>RIDER</code>, <code>ADMIN</code>). No internet service is risk-free, and the source reveals important demo-stage limitations:</p>
+        <div class="caution">
+          <ul>
+            <li>Current mobile test configurations permit cleartext (unencrypted HTTP) network traffic on Android (<code>usesCleartextTraffic="true"</code> and network security config) and include an App Transport Security HTTP exception on iOS in <code>FluxRider</code>.</li>
+            <li>Backend CORS is configured permissively (<code>*</code>) for development convenience.</li>
+            <li>Application logs currently write phone numbers, OTP/verification codes, and uploaded S3 file URLs.</li>
+            <li>The public source does not establish a specific encryption-at-rest standard, penetration test, or security certification across deployments.</li>
+          </ul>
+        </div>
+        <p>Treat every Flux demo build as non-confidential test software and avoid entering real identity documents, passwords, or banking details.</p>
+      </section>
+
+      <section id="retention">
+        <h2>6. Retention and deletion</h2>
+        <p>The backend runs a scheduled job (<code>BookingCleanupScheduler</code>) every 5 minutes that:</p>
+        <ul>
+          <li>Deletes stale <code>PENDING</code> or <code>BIDDING</code> bookings older than 1 hour along with their associated bids (or marks them <code>CANCELLED_BY_USER</code> if deletion fails).</li>
+          <li>Marks <code>BIDDING</code> bookings older than 10 minutes with no response as <code>NO_RIDERS_AVAILABLE</code>.</li>
+        </ul>
+        <p>Beyond that stale-booking cleanup, Flux has <strong>no fixed data retention period</strong>, <strong>no automated account or personal-data deletion feature</strong>, and <strong>no standardized manual removal procedure</strong> across PostgreSQL, Firebase, Amazon S3, and server logs. (An internal file-delete helper exists in the upload service, but no user-facing account-deletion endpoint is implemented.) Test data may remain until manually removed. A documented workflow for verifying requests, deleting records across connected systems, and setting retention periods is planned. You may email the private contact address below to ask about removal, but a specific deletion timeline cannot currently be promised.</p>
+      </section>
+
+      <section id="choices">
+        <h2>7. Your choices and requests</h2>
+        <ul>
+          <li>You can deny or revoke location, background location, notification, camera, or photo-library permissions in your device settings (related features may stop working).</li>
+          <li>Logging out clears locally stored tokens and cached data in the mobile apps (<code>AsyncStorage</code>) and the admin dashboard (<code>localStorage</code>); it does not delete backend records.</li>
+          <li>For questions about access, correction, or deletion of test data, email the private contact address below. A standardized verification and fulfillment workflow is not yet in place. Do not email identity-document images unless explicitly requested.</li>
+        </ul>
+      </section>
+
+      <section id="dpdp">
+        <h2>8. India DPDP framework status</h2>
+        <p>Flux includes India-specific fields and defaults (such as <code>+91</code> phone normalization, India-scoped place search, IFSC codes, and optional Aadhaar/PAN document URLs). Under India’s <strong>Digital Personal Data Protection Act, 2023</strong> and the <strong>DPDP Rules, 2025</strong> (notified in November 2025), enforcement is phased: Data Protection Board provisions took effect in November 2025, Consent Manager provisions in November 2026, and core compliance obligations—including itemized notices, verifiable consent, rights fulfillment, retention/erasure, security safeguards, and breach reporting—take effect on <strong>13 May 2027</strong>.</p>
+        <p>Because Flux is currently a non-production demo/test build, it does <strong>not</strong> yet claim full DPDP compliance, does not integrate a registered Consent Manager or formal Data Protection Officer, and is published here in English only. If Flux moves beyond demo/test use, its privacy notice, multilingual availability, consent flows, security controls, and deletion workflows will need to be updated before production launch.</p>
+      </section>
+
+      <section id="children">
+        <h2>9. Children</h2>
+        <p>Flux is a ride-booking demo and is not directed to children (individuals under 18 years of age). If you believe a child’s personal information has been submitted to a test build, contact the email address below privately.</p>
+      </section>
+
+      <section id="updates">
+        <h2>10. Policy updates</h2>
+        <p>Changes to Flux’s source code, configured third-party services, or data-handling practices will be reflected on this page with an updated effective date. Review this page whenever using a newer build.</p>
+      </section>
+
+      <section id="contact">
+        <h2>11. Contact</h2>
+        <p>For privacy questions, grievance inquiries, or data removal requests regarding Flux test builds, email <a href="mailto:gr598895@gmail.com">gr598895@gmail.com</a>.</p>
+        <p class="muted">Please do not post phone numbers, OTPs, identity documents, banking details, or other sensitive personal information in a public GitHub issue.</p>
+      </section>
     </div>
   </main>
-  <footer><div class="wrap">Flux Privacy Policy · <a href="#main">Back to top</a></div></footer>
+
+  <footer>
+    <div class="wrap">Flux Privacy Policy · Updated 25 December 2026 · <a href="https://github.com/Gaurav598/Flux">Flux source repository</a> · <a href="#main">Back to top</a></div>
+  </footer>
 </body>
 </html>
